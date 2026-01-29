@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Sécurisé - TP Réseau</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Écran de connexion/inscription */
+        #ecran-auth {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .auth-tab.active {
+            border-bottom-color: #4cc9f0;
+            color: #4cc9f0;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .auth-form h2 {
+            margin-bottom: 20px;
+            color: #4cc9f0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #ccc;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 2px rgba(76, 201, 240, 0.2);
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        /* Écran salons */
+        #ecran-salons {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        #ecran-salons h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4cc9f0;
+        }
+        
+        .salons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .salon-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .salon-card:hover {
+            transform: translateY(-5px);
+            border-color: #4cc9f0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .salon-card h3 {
+            color: #4cc9f0;
+            margin-bottom: 10px;
+        }
+        
+        .salon-card p {
+            color: #ccc;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .user-count {
+            color: #72efdd;
+            font-weight: bold;
+        }
+        
+        /* Écran chat */
+        #ecran-chat {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* En-tête */
+        #entete-chat {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #info-salon h2 {
+            color: #4cc9f0;
+            margin-bottom: 5px;
+        }
+        
+        #info-salon p {
+            color: #ccc;
+            font-size: 14px;
+        }
+        
+        #btn-quitter-salon {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ff6b6b;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        #btn-quitter-salon:hover {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: #ff6b6b;
+        }
+        
+        /* Conteneur principal */
+        #conteneur-principal {
+            display: flex;
+            height: calc(100% - 80px);
+        }
+        
+        /* Barre latérale */
+        #barre-laterale {
+            width: 250px;
+            background: rgba(0, 0, 0, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        #barre-laterale h3 {
+            color: #72efdd;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        #liste-utilisateurs-salon {
+            list-style: none;
+        }
+        
+        .utilisateur-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .utilisateur-item::before {
+            content: '●';
+            color: #72efdd;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+        
+        /* Zone messages */
+        #zone-principale {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #zone-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Messages */
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .message-pseudo {
+            font-weight: bold;
+            color: #4cc9f0;
+        }
+        
+        .message-heure {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .message-texte {
+            color: #fff;
+            line-height: 1.5;
+        }
+        
+        .message-systeme {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        .message-systeme .message-texte {
+            color: #ffc107;
+        }
+        
+        .message-erreur {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+            text-align: center;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* Zone saisie */
+        #zone-saisie {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 10px;
+        }
+        
+        #input-message {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        #input-message:focus {
+            outline: none;
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 2px rgba(76, 201, 240, 0.2);
+        }
+        
+        #btn-envoyer {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        #btn-envoyer:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Informations de debug */
+        .debug-info {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <!-- Écran d'authentification -->
+    <div id="ecran-auth">
+        <div class="auth-tabs">
+            <div class="auth-tab active" onclick="showAuthTab('login')">Connexion</div>
+            <div class="auth-tab" onclick="showAuthTab('register')">Inscription</div>
+        </div>
+        
+        <!-- Formulaire connexion -->
+        <div id="form-login" class="auth-form active">
+            <h2>Connexion au Chat</h2>
+            <div class="form-group">
+                <label for="login-pseudo">Pseudo</label>
+                <input type="text" id="login-pseudo" placeholder="Votre pseudo">
+                <div id="login-pseudo-error" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Mot de passe</label>
+                <input type="password" id="login-password" placeholder="Votre mot de passe">
+                <div id="login-password-error" class="error-message"></div>
+            </div>
+            <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
+        </div>
+        
+        <!-- Formulaire inscription -->
+        <div id="form-register" class="auth-form">
+            <h2>Créer un compte</h2>
+            <div class="form-group">
+                <label for="register-pseudo">Pseudo</label>
+                <input type="text" id="register-pseudo" placeholder="Choisissez un pseudo">
+                <div id="register-pseudo-error" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <label for="register-password">Mot de passe</label>
+                <input type="password" id="register-password" placeholder="Mot de passe (min. 6 caractères)">
+                <div id="register-password-error" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <label for="register-confirm">Confirmation</label>
+                <input type="password" id="register-confirm" placeholder="Confirmez le mot de passe">
+                <div id="register-confirm-error" class="error-message"></div>
+            </div>
+            <button class="btn-primary" onclick="sInscrire()">S'inscrire</button>
+        </div>
+    </div>
+    
+    <!-- Écran sélection salon -->
+    <div id="ecran-salons">
+        <h2>Choisissez un salon de discussion</h2>
+        <div class="salons-grid" id="liste-salons">
+            <!-- Généré dynamiquement -->
+        </div>
+    </div>
+    
+    <!-- Écran chat -->
+    <div id="ecran-chat">
+        <div id="entete-chat">
+            <div id="info-salon">
+                <h2 id="nom-salon-actuel">Chargement...</h2>
+                <p id="nb-utilisateurs-salon">0 utilisateur(s)</p>
+            </div>
+            <button id="btn-quitter-salon" onclick="quitterSalon()">Quitter le salon</button>
+        </div>
+        
+        <div id="conteneur-principal">
+            <div id="barre-laterale">
+                <h3>👥 Utilisateurs connectés</h3>
+                <ul id="liste-utilisateurs-salon"></ul>
+            </div>
+            
+            <div id="zone-principale">
+                <div id="zone-messages"></div>
+                
+                <div id="zone-saisie">
+                    <input type="text" id="input-message" placeholder="Tapez votre message... (Enter pour envoyer)">
+                    <button id="btn-envoyer" onclick="envoyerMessage()">Envoyer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Informations debug -->
+    <div class="debug-info">
+        Socket: <span id="socket-status">Non connecté</span>
+    </div>
+    
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <script>
+        // Variables globales
+        let socket = null;
+        let monPseudo = '';
+        let monUserId = null;
+        let salonActuel = null;
+        
+        // Afficher l'onglet d'authentification
+        function showAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelector('.auth-tab:nth-child(1)').classList.add('active');
+                document.getElementById('form-login').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:nth-child(2)').classList.add('active');
+                document.getElementById('form-register').classList.add('active');
+            }
+        }
+        
+        // Afficher une erreur
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => element.style.display = 'none', 5000);
+        }
+        
+        // Inscription
+        async function sInscrire() {
+            const pseudo = document.getElementById('register-pseudo').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-confirm').value;
+            
+            // Validation
+            if (pseudo.length < 3) {
+                showError('register-pseudo-error', 'Le pseudo doit faire au moins 3 caractères');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('register-password-error', 'Le mot de passe doit faire au moins 6 caractères');
+                return;
+            }
+            
+            if (password !== confirm) {
+                showError('register-confirm-error', 'Les mots de passe ne correspondent pas');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pseudo, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Compte créé avec succès! Vous pouvez maintenant vous connecter.');
+                    showAuthTab('login');
+                    document.getElementById('login-pseudo').value = pseudo;
+                } else {
+                    showError('register-pseudo-error', data.error || 'Erreur lors de l\'inscription');
+                }
+            } catch (error) {
+                showError('register-pseudo-error', 'Erreur réseau');
+            }
+        }
+        
+        // Connexion
+        async function seConnecter() {
+            const pseudo = document.getElementById('login-pseudo').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            if (!pseudo || !password) {
+                showError('login-pseudo-error', 'Veuillez remplir tous les champs');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pseudo, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Connexion réussie
+                    monPseudo = pseudo;
+                    monUserId = data.user.id;
+                    
+                    // Initialiser Socket.IO
+                    initSocketConnection();
+                } else {
+                    showError('login-pseudo-error', data.error || 'Erreur de connexion');
+                }
+            } catch (error) {
+                showError('login-pseudo-error', 'Erreur réseau');
+            }
+        }
+        
+        // Initialiser la connexion Socket.IO
+        function initSocketConnection() {
+            socket = io();
+            
+            // Mettre à jour le statut
+            document.getElementById('socket-status').textContent = 'Connexion...';
+            document.getElementById('socket-status').style.color = '#ffc107';
+            
+            socket.on('connect', () => {
+                document.getElementById('socket-status').textContent = 'Connecté';
+                document.getElementById('socket-status').style.color = '#72efdd';
+                
+                // Authentifier avec Socket.IO
+                socket.emit('authenticate', {
+                    userId: monUserId,
+                    pseudo: monPseudo
+                });
+            });
+            
+            socket.on('connect_error', (error) => {
+                document.getElementById('socket-status').textContent = 'Erreur';
+                document.getElementById('socket-status').style.color = '#ff6b6b';
+                console.error('Erreur de connexion:', error);
+            });
+            
+            // Écouter les événements du serveur
+            setupSocketListeners();
+            
+            // Cacher l'écran d'auth, montrer les salons
+            document.getElementById('ecran-auth').style.display = 'none';
+            document.getElementById('ecran-salons').style.display = 'block';
+        }
+        
+        // Configurer les écouteurs Socket.IO
+        function setupSocketListeners() {
+            // Liste des salons
+            socket.on('liste-salons', (salons) => {
+                const container = document.getElementById('liste-salons');
+                container.innerHTML = '';
+                
+                for (const [id, salon] of Object.entries(salons)) {
+                    const card = document.createElement('div');
+                    card.className = 'salon-card';
+                    card.onclick = () => rejoindreSalon(id);
+                    card.innerHTML = `
+                        <h3>📍 ${salon.nom}</h3>
+                        <p>${salon.description || 'Salon de discussion'}</p>
+                        <p class="user-count">${salon.utilisateurs} utilisateur(s) en ligne</p>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+            
+            // Salon rejoint
+            socket.on('salon-rejoint', (data) => {
+                salonActuel = data.salon;
+                
+                document.getElementById('ecran-salons').style.display = 'none';
+                document.getElementById('ecran-chat').style.display = 'block';
+                
+                document.getElementById('nom-salon-actuel').textContent = 
+                    `📍 ${data.nomSalon}`;
+                
+                // Focus sur l'input
+                document.getElementById('input-message').focus();
+            });
+            
+            // Message de chat
+            socket.on('message-chat', (data) => {
+                afficherMessage('chat', data);
+            });
+            
+            // Message système
+            socket.on('message-systeme', (message) => {
+                afficherMessage('systeme', { texte: message });
+            });
+            
+            // Liste des utilisateurs
+            socket.on('liste-utilisateurs-salon', (data) => {
+                const liste = document.getElementById('liste-utilisateurs-salon');
+                liste.innerHTML = '';
+                
+                data.utilisateurs.forEach(user => {
+                    const li = document.createElement('li');
+                    li.className = 'utilisateur-item';
+                    li.textContent = user.pseudo;
+                    liste.appendChild(li);
+                });
+                
+                // Mettre à jour le compteur
+                document.getElementById('nb-utilisateurs-salon').textContent =
+                    `${data.utilisateurs.length} utilisateur(s)`;
+            });
+            
+            // Erreurs
+            socket.on('erreur', (data) => {
+                afficherMessage('erreur', data.message);
+            });
+            
+            socket.on('auth-error', (data) => {
+                alert(`Erreur d'authentification: ${data.message}`);
+                window.location.reload();
+            });
+            
+            // Salon quitté
+            socket.on('salon-quitte', () => {
+                document.getElementById('ecran-chat').style.display = 'none';
+                document.getElementById('ecran-salons').style.display = 'block';
+                document.getElementById('zone-messages').innerHTML = '';
+            });
+        }
+        
+        // Rejoindre un salon
+        function rejoindreSalon(nomSalon) {
+            if (socket) {
+                socket.emit('rejoindre-salon', nomSalon);
+            }
+        }
+        
+        // Envoyer un message
+        function envoyerMessage() {
+            const input = document.getElementById('input-message');
+            const message = input.value.trim();
+            
+            if (!message) {
+                afficherMessage('erreur', 'Le message ne peut pas être vide');
+                return;
+            }
+            
+            if (socket && salonActuel) {
+                socket.emit('nouveau-message', message);
+                input.value = '';
+            }
+        }
+        
+        // Quitter le salon
+        function quitterSalon() {
+            if (socket && salonActuel) {
+                socket.emit('quitter-salon');
+            }
+        }
+        
+        // Afficher un message
+        function afficherMessage(type, data) {
+            const zoneMessages = document.getElementById('zone-messages');
+            const messageDiv = document.createElement('div');
+            
+            const now = new Date();
+            const heureAffichage = now.toLocaleTimeString('fr-FR', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            if (type === 'chat') {
+                messageDiv.className = 'message';
+                messageDiv.innerHTML = `
+                    <div class="message-header">
+                        <span class="message-pseudo">${data.pseudo}</span>
+                        <span class="message-heure" title="${data.timestamp || heureAffichage}">
+                            ${data.heure || heureAffichage}
+                        </span>
+                    </div>
+                    <div class="message-texte">${data.texte}</div>
+                `;
+            } else if (type === 'systeme') {
+                messageDiv.className = 'message message-systeme';
+                messageDiv.innerHTML = `
+                    <div class="message-texte">${data.texte}</div>
+                `;
+            } else if (type === 'erreur') {
+                messageDiv.className = 'message message-erreur';
+                messageDiv.innerHTML = `
+                    <div class="message-texte">⚠️ ${data}</div>
+                `;
+            }
+            
+            zoneMessages.appendChild(messageDiv);
+            zoneMessages.scrollTop = zoneMessages.scrollHeight;
+        }
+        
+        // Raccourcis clavier
+        document.getElementById('input-message').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                envoyerMessage();
+            }
+        });
+        
+        document.getElementById('login-password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                seConnecter();
+            }
+        });
+        
+        document.getElementById('register-password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sInscrire();
+            }
+        });
+        
+        // Gestion de la déconnexion
+        window.addEventListener('beforeunload', () => {
+            if (socket) {
+                socket.disconnect();
+            }
+        });
+    </script>
+</body>
+</html>
